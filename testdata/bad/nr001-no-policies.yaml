@@ -1,13 +1,13 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: pg001
+  name: nr001
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: payments
-  namespace: pg001
+  namespace: nr001
 spec:
   replicas: 1
   selector:

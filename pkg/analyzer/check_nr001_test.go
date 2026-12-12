@@ -67,8 +67,8 @@ func TestNoPoliciesCheck(t *testing.T) {
 				if f.Namespace != tt.wantNamespaces[i] {
 					t.Errorf("finding %d: namespace %q, want %q", i, f.Namespace, tt.wantNamespaces[i])
 				}
-				if f.CheckID != "PG001" || f.Severity != SeverityHigh || f.ResourceKind != "Namespace" {
-					t.Errorf("finding %d: got %s/%s/%s, want PG001/high/Namespace", i, f.CheckID, f.Severity, f.ResourceKind)
+				if f.CheckID != "NR001" || f.Severity != SeverityHigh || f.ResourceKind != "Namespace" {
+					t.Errorf("finding %d: got %s/%s/%s, want NR001/high/Namespace", i, f.CheckID, f.Severity, f.ResourceKind)
 				}
 			}
 		})

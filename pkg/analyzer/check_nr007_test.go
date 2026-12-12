@@ -34,7 +34,7 @@ func TestPolicyNotEvaluatedCheck(t *testing.T) {
 				t.Fatalf("want 1 finding, got %d: %+v", len(got), got)
 			}
 			f := got[0]
-			if f.CheckID != "PG007" || f.Severity != SeverityInfo || f.ResourceKind != tt.wantKind ||
+			if f.CheckID != "NR007" || f.Severity != SeverityInfo || f.ResourceKind != tt.wantKind ||
 				f.Namespace != tt.policy.Namespace || f.SourceFile != src.File || f.SourceLine != src.Line ||
 				!strings.Contains(f.Message, tt.wantMsg) {
 				t.Errorf("unexpected finding: %+v\nwant kind %q and message containing %q", f, tt.wantKind, tt.wantMsg)
@@ -59,20 +59,20 @@ func TestPolicyNotEvaluatedInAnalyze(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var pg007 []Finding
+	var nr007 []Finding
 	for _, f := range findings {
-		if f.CheckID == "PG007" {
-			pg007 = append(pg007, f)
+		if f.CheckID == "NR007" {
+			nr007 = append(nr007, f)
 		}
 	}
 
-	if len(pg007) != 2 {
-		t.Fatalf("want 2 PG007 findings (kube-system dropped, cluster-wide kept), got %d: %+v", len(pg007), pg007)
+	if len(nr007) != 2 {
+		t.Fatalf("want 2 NR007 findings (kube-system dropped, cluster-wide kept), got %d: %+v", len(nr007), nr007)
 	}
-	if pg007[0].ResourceName != "deny-all" {
-		t.Errorf("cluster-wide policy should sort first, got %q", pg007[0].ResourceName)
+	if nr007[0].ResourceName != "deny-all" {
+		t.Errorf("cluster-wide policy should sort first, got %q", nr007[0].ResourceName)
 	}
-	if pg007[1].SourceFile != "calico.yaml" {
-		t.Errorf("Calico policy points at %q, want calico.yaml (addSources must not use the core policy's location)", pg007[1].SourceFile)
+	if nr007[1].SourceFile != "calico.yaml" {
+		t.Errorf("Calico policy points at %q, want calico.yaml (addSources must not use the core policy's location)", nr007[1].SourceFile)
 	}
 }

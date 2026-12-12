@@ -3,4 +3,4 @@
 
 No findings. :white_check_mark:
 
-_PG006 is off by default. Enable it with `--enable-checks PG006`._
+_NR006 is off by default. Enable it with `--enable-checks NR006`._

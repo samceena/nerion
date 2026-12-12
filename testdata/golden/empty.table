@@ -1,2 +1,2 @@
 No findings.
-PG006 is off by default, enable it with --enable-checks PG006
+NR006 is off by default, enable it with --enable-checks NR006

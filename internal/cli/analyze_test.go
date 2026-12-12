@@ -45,7 +45,7 @@ func checkIDs(t *testing.T, jsonOut string) map[string]bool {
 }
 
 func TestAnalyzeBadFindsEveryCheck(t *testing.T) {
-	out, err := runCLI(t, "analyze", "-f", badDir, "-o", "json", "--enable-checks", "PG006")
+	out, err := runCLI(t, "analyze", "-f", badDir, "-o", "json", "--enable-checks", "NR006")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -58,7 +58,7 @@ func TestAnalyzeBadFindsEveryCheck(t *testing.T) {
 }
 
 func TestAnalyzeGoodFindsNothing(t *testing.T) {
-	out, err := runCLI(t, "analyze", "-f", goodDir, "-o", "json", "--enable-checks", "PG006")
+	out, err := runCLI(t, "analyze", "-f", goodDir, "-o", "json", "--enable-checks", "NR006")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -105,8 +105,8 @@ func TestAnalyzeUsageErrors(t *testing.T) {
 	}{
 		{"unknown output format", []string{"-f", badDir, "-o", "yaml"}, "unknown output format"},
 		{"unknown --fail-on value", []string{"-f", badDir, "--fail-on", "severe"}, "--fail-on"},
-		{"unknown check ID", []string{"-f", badDir, "--disable-checks", "PG099"}, "unknown check ID"},
-		{"same check on and off", []string{"-f", badDir, "--enable-checks", "PG006", "--disable-checks", "PG006"}, "both enabled and disabled"},
+		{"unknown check ID", []string{"-f", badDir, "--disable-checks", "NR099"}, "unknown check ID"},
+		{"same check on and off", []string{"-f", badDir, "--enable-checks", "NR006", "--disable-checks", "NR006"}, "both enabled and disabled"},
 		{"--namespace with --filename", []string{"-f", badDir, "-n", "shop"}, "only apply to cluster mode"},
 		{"--all-namespaces with --filename", []string{"-f", badDir, "-A"}, "only apply to cluster mode"},
 		{"--context with --filename", []string{"-f", badDir, "--context", "kind-kind"}, "only apply to cluster mode"},
@@ -128,21 +128,21 @@ func TestAnalyzeUsageErrors(t *testing.T) {
 }
 
 func TestAnalyzeOptInFooter(t *testing.T) {
-	const footer = "PG006 is off by default"
+	const footer = "NR006 is off by default"
 
 	out, err := runCLI(t, "analyze", "-f", goodDir)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(out, footer) {
-		t.Errorf("default run should mention PG006 is off; got:\n%s", out)
+		t.Errorf("default run should mention NR006 is off; got:\n%s", out)
 	}
 
-	out, err = runCLI(t, "analyze", "-f", goodDir, "--enable-checks", "pg006")
+	out, err = runCLI(t, "analyze", "-f", goodDir, "--enable-checks", "nr006")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if strings.Contains(out, footer) {
-		t.Errorf("PG006 was enabled (lowercase ID), footer should be gone; got:\n%s", out)
+		t.Errorf("NR006 was enabled (lowercase ID), footer should be gone; got:\n%s", out)
 	}
 }

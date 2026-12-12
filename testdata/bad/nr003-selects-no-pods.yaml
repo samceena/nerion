@@ -1,24 +1,24 @@
-# PG005: "frontend" can send traffic to any IP address on 443.
-# That includes the private network and the cloud metadata endpoint, not just the internet.
-apiVersion: v1                                   
+# NR003: the policy's podSelector has a typo ("payment" instead of
+# "payments"), so it selects no pods and protects nothing.
+apiVersion: v1
 kind: Namespace
 metadata:
-  name: pg005
+  name: nr003
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: frontend
-  namespace: pg005
+  name: payments
+  namespace: nr003
 spec:
   selector:
-    matchLabels: { app: frontend }
+    matchLabels: { app: payments }
   template:
     metadata:
-      labels: { app: frontend }
+      labels: { app: payments }
     spec:
       containers:
-        - name: frontend
+        - name: payments
           image: nginx:1.27
           resources:
             requests:
@@ -32,7 +32,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: default-deny-ingress
-  namespace: pg005
+  namespace: nr003
 spec:
   podSelector: {}
   policyTypes: [Ingress]
@@ -40,16 +40,16 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: frontend-egress
-  namespace: pg005
+  name: payments-allow-from-checkout
+  namespace: nr003
 spec:
   podSelector:
-    matchLabels: { app: frontend }
-  policyTypes: [Egress]
-  egress:
-    - to:
-        - ipBlock:
-            cidr: 0.0.0.0/0
+    matchLabels: { app: payment }  # this is the typo: the pods are labelled app=payments
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app: checkout }
       ports:
-        - port: 443
+        - port: 8080
           protocol: TCP

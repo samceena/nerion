@@ -10,7 +10,7 @@ import (
 
 type policySelectsNoPodsCheck struct{}
 
-func (policySelectsNoPodsCheck) ID() string           { return "PG003" }
+func (policySelectsNoPodsCheck) ID() string           { return "NR003" }
 func (policySelectsNoPodsCheck) Title() string        { return "Policy selects no pods" }
 func (policySelectsNoPodsCheck) Severity() Severity   { return SeverityLow }
 func (policySelectsNoPodsCheck) DefaultEnabled() bool { return true }

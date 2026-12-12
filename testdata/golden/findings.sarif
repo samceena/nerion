@@ -9,7 +9,7 @@
           "informationUri": "https://github.com/samceena/nerion",
           "rules": [
             {
-              "id": "PG001",
+              "id": "NR001",
               "name": "Namespace has no NetworkPolicies",
               "shortDescription": {
                 "text": "Namespace has no NetworkPolicies"
@@ -17,9 +17,9 @@
               "fullDescription": {
                 "text": "The Pods in a namespace with no NetworkPolicies are non-isolated, meaning they can accept traffic from any Pod in the cluster and send traffic anywhere"
               },
-              "helpUri": "https://github.com/samceena/nerion/blob/main/docs/checks.md#pg001",
+              "helpUri": "https://github.com/samceena/nerion/blob/main/docs/checks.md#nr001",
               "help": {
-                "text": "The Pods in a namespace with no NetworkPolicies are non-isolated, meaning they can accept traffic from any Pod in the cluster and send traffic anywhere See https://github.com/samceena/nerion/blob/main/docs/checks.md#pg001"
+                "text": "The Pods in a namespace with no NetworkPolicies are non-isolated, meaning they can accept traffic from any Pod in the cluster and send traffic anywhere See https://github.com/samceena/nerion/blob/main/docs/checks.md#nr001"
               },
               "defaultConfiguration": {
                 "level": "error"
@@ -35,7 +35,7 @@
               }
             },
             {
-              "id": "PG002",
+              "id": "NR002",
               "name": "Missing ingress default-deny",
               "shortDescription": {
                 "text": "Missing ingress default-deny"
@@ -43,9 +43,9 @@
               "fullDescription": {
                 "text": "Some pods in this namespace are not selected by any NetworkPolicy, so they still accept traffic from anywhere. A default-deny policy (podSelector: {}) closes that gap."
               },
-              "helpUri": "https://github.com/samceena/nerion/blob/main/docs/checks.md#pg002",
+              "helpUri": "https://github.com/samceena/nerion/blob/main/docs/checks.md#nr002",
               "help": {
-                "text": "Some pods in this namespace are not selected by any NetworkPolicy, so they still accept traffic from anywhere. A default-deny policy (podSelector: {}) closes that gap. See https://github.com/samceena/nerion/blob/main/docs/checks.md#pg002"
+                "text": "Some pods in this namespace are not selected by any NetworkPolicy, so they still accept traffic from anywhere. A default-deny policy (podSelector: {}) closes that gap. See https://github.com/samceena/nerion/blob/main/docs/checks.md#nr002"
               },
               "defaultConfiguration": {
                 "level": "warning"
@@ -61,7 +61,7 @@
               }
             },
             {
-              "id": "PG003",
+              "id": "NR003",
               "name": "Policy selects no pods",
               "shortDescription": {
                 "text": "Policy selects no pods"
@@ -69,9 +69,9 @@
               "fullDescription": {
                 "text": "This NetworkPolicy matches no pods in its namespace, usually because of a label typo. It protects nothing, and the pods it was meant for are not covered by it."
               },
-              "helpUri": "https://github.com/samceena/nerion/blob/main/docs/checks.md#pg003",
+              "helpUri": "https://github.com/samceena/nerion/blob/main/docs/checks.md#nr003",
               "help": {
-                "text": "This NetworkPolicy matches no pods in its namespace, usually because of a label typo. It protects nothing, and the pods it was meant for are not covered by it. See https://github.com/samceena/nerion/blob/main/docs/checks.md#pg003"
+                "text": "This NetworkPolicy matches no pods in its namespace, usually because of a label typo. It protects nothing, and the pods it was meant for are not covered by it. See https://github.com/samceena/nerion/blob/main/docs/checks.md#nr003"
               },
               "defaultConfiguration": {
                 "level": "note"
@@ -87,7 +87,7 @@
               }
             },
             {
-              "id": "PG004",
+              "id": "NR004",
               "name": "Allow-all rule",
               "shortDescription": {
                 "text": "Allow-all rule"
@@ -95,9 +95,9 @@
               "fullDescription": {
                 "text": "A rule in this NetworkPolicy allows traffic from (or to) everything. The pods may look protected, but this rule opens them back up."
               },
-              "helpUri": "https://github.com/samceena/nerion/blob/main/docs/checks.md#pg004",
+              "helpUri": "https://github.com/samceena/nerion/blob/main/docs/checks.md#nr004",
               "help": {
-                "text": "A rule in this NetworkPolicy allows traffic from (or to) everything. The pods may look protected, but this rule opens them back up. See https://github.com/samceena/nerion/blob/main/docs/checks.md#pg004"
+                "text": "A rule in this NetworkPolicy allows traffic from (or to) everything. The pods may look protected, but this rule opens them back up. See https://github.com/samceena/nerion/blob/main/docs/checks.md#nr004"
               },
               "defaultConfiguration": {
                 "level": "error"
@@ -113,7 +113,7 @@
               }
             },
             {
-              "id": "PG005",
+              "id": "NR005",
               "name": "Egress to the whole internet",
               "shortDescription": {
                 "text": "Egress to the whole internet"
@@ -121,9 +121,9 @@
               "fullDescription": {
                 "text": "An egress rule allows traffic to any IP address (0.0.0.0/0 or ::/0) with no exceptions. That includes private ranges inside your network and the cloud metadata endpoint, which can hand out credentials."
               },
-              "helpUri": "https://github.com/samceena/nerion/blob/main/docs/checks.md#pg005",
+              "helpUri": "https://github.com/samceena/nerion/blob/main/docs/checks.md#nr005",
               "help": {
-                "text": "An egress rule allows traffic to any IP address (0.0.0.0/0 or ::/0) with no exceptions. That includes private ranges inside your network and the cloud metadata endpoint, which can hand out credentials. See https://github.com/samceena/nerion/blob/main/docs/checks.md#pg005"
+                "text": "An egress rule allows traffic to any IP address (0.0.0.0/0 or ::/0) with no exceptions. That includes private ranges inside your network and the cloud metadata endpoint, which can hand out credentials. See https://github.com/samceena/nerion/blob/main/docs/checks.md#nr005"
               },
               "defaultConfiguration": {
                 "level": "warning"
@@ -139,7 +139,7 @@
               }
             },
             {
-              "id": "PG006",
+              "id": "NR006",
               "name": "Missing egress default-deny",
               "shortDescription": {
                 "text": "Missing egress default-deny"
@@ -147,9 +147,9 @@
               "fullDescription": {
                 "text": "Pods in this namespace can open connections to anywhere, because no policy denies egress by default. Off by default, since many teams control egress elsewhere (a cloud firewall or an egress gateway)."
               },
-              "helpUri": "https://github.com/samceena/nerion/blob/main/docs/checks.md#pg006",
+              "helpUri": "https://github.com/samceena/nerion/blob/main/docs/checks.md#nr006",
               "help": {
-                "text": "Pods in this namespace can open connections to anywhere, because no policy denies egress by default. Off by default, since many teams control egress elsewhere (a cloud firewall or an egress gateway). See https://github.com/samceena/nerion/blob/main/docs/checks.md#pg006"
+                "text": "Pods in this namespace can open connections to anywhere, because no policy denies egress by default. Off by default, since many teams control egress elsewhere (a cloud firewall or an egress gateway). See https://github.com/samceena/nerion/blob/main/docs/checks.md#nr006"
               },
               "defaultConfiguration": {
                 "level": "note"
@@ -165,7 +165,7 @@
               }
             },
             {
-              "id": "PG007",
+              "id": "NR007",
               "name": "Policy not evaluated",
               "shortDescription": {
                 "text": "Policy not evaluated"
@@ -173,9 +173,9 @@
               "fullDescription": {
                 "text": "This policy is not a Kubernetes NetworkPolicy (for example Calico, Cilium, AdminNetworkPolicy or AWS). Nerion detects it but does not evaluate it yet, so it may allow or deny traffic that other findings don't account for."
               },
-              "helpUri": "https://github.com/samceena/nerion/blob/main/docs/checks.md#pg007",
+              "helpUri": "https://github.com/samceena/nerion/blob/main/docs/checks.md#nr007",
               "help": {
-                "text": "This policy is not a Kubernetes NetworkPolicy (for example Calico, Cilium, AdminNetworkPolicy or AWS). Nerion detects it but does not evaluate it yet, so it may allow or deny traffic that other findings don't account for. See https://github.com/samceena/nerion/blob/main/docs/checks.md#pg007"
+                "text": "This policy is not a Kubernetes NetworkPolicy (for example Calico, Cilium, AdminNetworkPolicy or AWS). Nerion detects it but does not evaluate it yet, so it may allow or deny traffic that other findings don't account for. See https://github.com/samceena/nerion/blob/main/docs/checks.md#nr007"
               },
               "defaultConfiguration": {
                 "level": "note"
@@ -194,7 +194,7 @@
       },
       "results": [
         {
-          "ruleId": "PG001",
+          "ruleId": "NR001",
           "ruleIndex": 0,
           "level": "error",
           "message": {
@@ -213,11 +213,11 @@
             }
           ],
           "partialFingerprints": {
-            "nerion/v1": "PG001/shop/Namespace/shop"
+            "nerion/v1": "NR001/shop/Namespace/shop"
           }
         },
         {
-          "ruleId": "PG004",
+          "ruleId": "NR004",
           "ruleIndex": 3,
           "level": "error",
           "message": {
@@ -236,11 +236,11 @@
             }
           ],
           "partialFingerprints": {
-            "nerion/v1": "PG004/shop/NetworkPolicy/api"
+            "nerion/v1": "NR004/shop/NetworkPolicy/api"
           }
         },
         {
-          "ruleId": "PG004",
+          "ruleId": "NR004",
           "ruleIndex": 3,
           "level": "error",
           "message": {
@@ -259,22 +259,22 @@
             }
           ],
           "partialFingerprints": {
-            "nerion/v1": "PG004/shop/NetworkPolicy/api/2"
+            "nerion/v1": "NR004/shop/NetworkPolicy/api/2"
           }
         },
         {
-          "ruleId": "PG003",
+          "ruleId": "NR003",
           "ruleIndex": 2,
           "level": "note",
           "message": {
             "text": "policy \"typo\" selects no pods. Check the podSelector labels."
           },
           "partialFingerprints": {
-            "nerion/v1": "PG003/shop/NetworkPolicy/typo"
+            "nerion/v1": "NR003/shop/NetworkPolicy/typo"
           }
         },
         {
-          "ruleId": "PG007",
+          "ruleId": "NR007",
           "ruleIndex": 6,
           "level": "note",
           "message": {
@@ -293,7 +293,7 @@
             }
           ],
           "partialFingerprints": {
-            "nerion/v1": "PG007//GlobalNetworkPolicy.projectcalico.org/deny-all"
+            "nerion/v1": "NR007//GlobalNetworkPolicy.projectcalico.org/deny-all"
           }
         }
       ]

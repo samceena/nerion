@@ -82,7 +82,7 @@ func TestPolicySelectsNoPodsCheck(t *testing.T) {
 			var names []string
 			for _, f := range got {
 				names = append(names, f.ResourceName)
-				if f.CheckID != "PG003" || f.ResourceKind != KindNetworkPolicy {
+				if f.CheckID != "NR003" || f.ResourceKind != KindNetworkPolicy {
 					t.Errorf("unexpected finding: %+v", f)
 				}
 			}

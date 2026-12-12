@@ -40,26 +40,26 @@ Input {
 
 With this input, the checks runs the following:
 
-**PG001: "Namespace with workloads but no policies?"**
+**NR001: "Namespace with workloads but no policies?"**
 It counts policies per namespace. `shop` has two, so there's no finding.
 
-**PG002: "Is there an ingress default-deny?"**
+**NR002: "Is there an ingress default-deny?"**
 Yes: `deny-all` selects every pod in `shop` (`podSelector: {}`) and covers Ingress, so there's no finding.
 
-**PG003: "Does a policy select zero pods?"**
+**NR003: "Does a policy select zero pods?"**
 It looks at each policy against the workloads in its namespace:
 - `deny-all` has `{}`, which is never flagged.
 - `allow-pod-b` has `app=api`, which matches the `api` workload, so there's no finding.
 
-**PG004: "Allow-all rule?"**
+**NR004: "Allow-all rule?"**
 It looks at each rule in each policy:
 - `deny-all` has no rules, so there's nothing to flag.
 - `allow-pod-b` allows from `podSelector app=pod-b`, which is specific, so there's no finding.
 
-**PG005: "Egress to the whole internet?"**
+**NR005: "Egress to the whole internet?"**
 No policy has an explicit `0.0.0.0/0` egress rule, so there's no finding.
 
-**PG006: "Is there an egress default-deny?"** *(opt-in, off by default)*
-No. Neither policy isolates egress, so pods in `shop` can still reach anything, including the internet (for example, `curl` from inside a pod works). With `--enable-checks PG006` this is a Low finding; by default it's only noted as "not checked".
+**NR006: "Is there an egress default-deny?"** *(opt-in, off by default)*
+No. Neither policy isolates egress, so pods in `shop` can still reach anything, including the internet (for example, `curl` from inside a pod works). With `--enable-checks NR006` this is a Low finding; by default it's only noted as "not checked".
 
-**Result: zero findings by default** (one Low finding, PG006, if enabled). Ingress default-deny plus specific allows is the recommended pattern. Egress default-deny is stricter and mostly used in regulated environments like payments.
+**Result: zero findings by default** (one Low finding, NR006, if enabled). Ingress default-deny plus specific allows is the recommended pattern. Egress default-deny is stricter and mostly used in regulated environments like payments.

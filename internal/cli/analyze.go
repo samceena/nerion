@@ -49,8 +49,8 @@ func newAnalyzeCommand() *cobra.Command {
 		fmt.Sprintf("output format, one of %v", output.Formats))
 	f.StringVar(&fl.failOn, "fail-on", "none", "exit 1 if any finding is at or above this severity: none|info|low|medium|high|critical")
 	f.StringSliceVar(&fl.exclude, "exclude-namespaces", slices.Clone(analyzer.DefaultExcludedNamespaces), "namespaces to skip (replaces the defaults)")
-	f.StringSliceVar(&fl.disableChecks, "disable-checks", nil, "check IDs to turn off, e.g. PG003")
-	f.StringSliceVar(&fl.enableChecks, "enable-checks", nil, "opt-in check IDs to turn on, e.g. PG006")
+	f.StringSliceVar(&fl.disableChecks, "disable-checks", nil, "check IDs to turn off, e.g. NR003")
+	f.StringSliceVar(&fl.enableChecks, "enable-checks", nil, "opt-in check IDs to turn on, e.g. NR006")
 	return cmd
 }
 

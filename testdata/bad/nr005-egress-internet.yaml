@@ -1,24 +1,24 @@
-# PG004: "worker" has an egress policy, but the rule has ports and no "to",
-# so it can reach any destination on 443, not just the API it needs.
-apiVersion: v1
+# NR005: "frontend" can send traffic to any IP address on 443.
+# That includes the private network and the cloud metadata endpoint, not just the internet.
+apiVersion: v1                                   
 kind: Namespace
 metadata:
-  name: pg004-egress
+  name: nr005
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: worker
-  namespace: pg004-egress
+  name: frontend
+  namespace: nr005
 spec:
   selector:
-    matchLabels: { app: worker }
+    matchLabels: { app: frontend }
   template:
     metadata:
-      labels: { app: worker }
+      labels: { app: frontend }
     spec:
       containers:
-        - name: worker
+        - name: frontend
           image: nginx:1.27
           resources:
             requests:
@@ -32,7 +32,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: default-deny-ingress
-  namespace: pg004-egress
+  namespace: nr005
 spec:
   podSelector: {}
   policyTypes: [Ingress]
@@ -40,13 +40,16 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: worker-egress
-  namespace: pg004-egress
+  name: frontend-egress
+  namespace: nr005
 spec:
   podSelector:
-    matchLabels: { app: worker }
+    matchLabels: { app: frontend }
   policyTypes: [Egress]
   egress:
-    - ports:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
         - port: 443
           protocol: TCP

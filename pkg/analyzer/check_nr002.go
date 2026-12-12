@@ -8,7 +8,7 @@ import (
 
 type missingIngressDefaultDenyCheck struct{}
 
-func (missingIngressDefaultDenyCheck) ID() string           { return "PG002" }
+func (missingIngressDefaultDenyCheck) ID() string           { return "NR002" }
 func (missingIngressDefaultDenyCheck) Title() string        { return "Missing ingress default-deny" }
 func (missingIngressDefaultDenyCheck) Severity() Severity   { return SeverityMedium }
 func (missingIngressDefaultDenyCheck) DefaultEnabled() bool { return true }

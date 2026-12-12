@@ -1,15 +1,16 @@
-# PG002: there's a policy for "api", but no default-deny for the whole
-# namespace. So "web" is left open and accepts traffic from anywhere.
+# NR006 (opt-in): egress is restricted for "api" only. There's no egress
+# default-deny so "worker" can still connect anywhere.
+# This is only reported with --enable-checks NR006.
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: pg002
+  name: nr006
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: api
-  namespace: pg002
+  namespace: nr006
 spec:
   selector:
     matchLabels: { app: api }
@@ -31,17 +32,17 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: web
-  namespace: pg002
+  name: worker
+  namespace: nr006
 spec:
   selector:
-    matchLabels: { app: web }
+    matchLabels: { app: worker }
   template:
     metadata:
-      labels: { app: web }
+      labels: { app: worker }
     spec:
       containers:
-        - name: web
+        - name: worker
           image: nginx:1.27
           resources:
             requests:
@@ -54,16 +55,25 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: api-allow-from-web
-  namespace: pg002
+  name: default-deny-ingress
+  namespace: nr006
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-egress-to-db
+  namespace: nr006
 spec:
   podSelector:
-    matchLabels: { app: api } # only selects api, so this is NOT a default-deny
-  policyTypes: [Ingress]
-  ingress:
-    - from:
+    matchLabels: { app: api }
+  policyTypes: [Egress]
+  egress:
+    - to:
         - podSelector:
-            matchLabels: { app: web }
+            matchLabels: { app: db }
       ports:
-        - port: 8080
+        - port: 5432
           protocol: TCP

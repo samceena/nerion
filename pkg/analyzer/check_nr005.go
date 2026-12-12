@@ -7,7 +7,7 @@ import (
 
 type egressToInternetCheck struct{}
 
-func (egressToInternetCheck) ID() string           { return "PG005" }
+func (egressToInternetCheck) ID() string           { return "NR005" }
 func (egressToInternetCheck) Title() string        { return "Egress to the whole internet" }
 func (egressToInternetCheck) Severity() Severity   { return SeverityMedium }
 func (egressToInternetCheck) DefaultEnabled() bool { return true }

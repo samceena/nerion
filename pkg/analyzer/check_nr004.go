@@ -10,7 +10,7 @@ import (
 
 type allowAllRuleCheck struct{}
 
-func (allowAllRuleCheck) ID() string           { return "PG004" }
+func (allowAllRuleCheck) ID() string           { return "NR004" }
 func (allowAllRuleCheck) Title() string        { return "Allow-all rule" }
 func (allowAllRuleCheck) Severity() Severity   { return SeverityHigh }
 func (allowAllRuleCheck) DefaultEnabled() bool { return true }

@@ -6,7 +6,7 @@ import (
 
 type missingEgressDefaultDenyCheck struct{}
 
-func (missingEgressDefaultDenyCheck) ID() string           { return "PG006" }
+func (missingEgressDefaultDenyCheck) ID() string           { return "NR006" }
 func (missingEgressDefaultDenyCheck) Title() string        { return "Missing egress default-deny" }
 func (missingEgressDefaultDenyCheck) Severity() Severity   { return SeverityLow }
 func (missingEgressDefaultDenyCheck) DefaultEnabled() bool { return false }
