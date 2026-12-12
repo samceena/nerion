@@ -2,10 +2,10 @@ package analyzer
 
 import "fmt"
 
-// noPoliciesCheck is PG001, this is when a namespace runs workloads like Pods, cronjobs but has no NetworkPolicy
+// noPoliciesCheck is NR001, this is when a namespace runs workloads like Pods, cronjobs but has no NetworkPolicy
 type noPoliciesCheck struct{}
 
-func (noPoliciesCheck) ID() string           { return "PG001" }
+func (noPoliciesCheck) ID() string           { return "NR001" }
 func (noPoliciesCheck) Title() string        { return "Namespace has no NetworkPolicies" }
 func (noPoliciesCheck) Severity() Severity   { return SeverityHigh }
 func (noPoliciesCheck) DefaultEnabled() bool { return true }

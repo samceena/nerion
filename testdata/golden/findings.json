@@ -9,7 +9,7 @@
   },
   "findings": [
     {
-      "checkId": "PG001",
+      "checkId": "NR001",
       "title": "Namespace has no NetworkPolicies",
       "severity": "high",
       "namespace": "shop",
@@ -22,7 +22,7 @@
       "sourceLine": 1
     },
     {
-      "checkId": "PG004",
+      "checkId": "NR004",
       "title": "Allow-all rule",
       "severity": "high",
       "namespace": "shop",
@@ -34,7 +34,7 @@
       "sourceLine": 12
     },
     {
-      "checkId": "PG004",
+      "checkId": "NR004",
       "title": "Allow-all rule",
       "severity": "high",
       "namespace": "shop",
@@ -46,7 +46,7 @@
       "sourceLine": 12
     },
     {
-      "checkId": "PG003",
+      "checkId": "NR003",
       "title": "Policy selects no pods",
       "severity": "low",
       "namespace": "shop",
@@ -56,7 +56,7 @@
       "recommendation": "Check the podSelector labels."
     },
     {
-      "checkId": "PG007",
+      "checkId": "NR007",
       "title": "Policy not evaluated",
       "severity": "info",
       "namespace": "",
@@ -69,6 +69,6 @@
     }
   ],
   "notRun": [
-    "PG006"
+    "NR006"
   ]
 }

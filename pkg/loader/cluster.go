@@ -124,7 +124,7 @@ func policyApplies(p corev1.Pod) bool {
 }
 
 // listUnevaluated finds the non-core policy kinds the cluster serves (Calico,
-// Cilium, AdminNetworkPolicy, e.t.c) and lists their objects for PG007 by name only.
+// Cilium, AdminNetworkPolicy, e.t.c) and lists their objects for NR007 by name only.
 // The Problems are logged and not returned: a forbidden list or a broken API
 // group should not stop the analysis.
 func listUnevaluated(ctx context.Context, c Clients, namespace string) []analyzer.UnevaluatedPolicy {

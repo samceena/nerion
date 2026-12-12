@@ -57,7 +57,7 @@ func TestAllowAllRuleCheck(t *testing.T) {
 		{"0.0.0.0/0 with except is not allow-all", withIngress(from(ipBlock("0.0.0.0/0", "10.0.0.0/8"))), ""},
 		{"rule index points at the bad rule", withIngress(from(networkingv1.NetworkPolicyPeer{PodSelector: frontend}), from()), "spec.ingress[1]"},
 		{"egress rule with no to", withEgress(to()), `spec.egress[0] has no "to"`},
-		{"egress to 0.0.0.0/0 is left to PG005", withEgress(to(ipBlock("0.0.0.0/0"))), ""},
+		{"egress to 0.0.0.0/0 is left to NR005", withEgress(to(ipBlock("0.0.0.0/0"))), ""},
 		{"egress rules ignored when policyTypes is [Ingress]", withTypes(withEgress(to()), networkingv1.PolicyTypeIngress), ""},
 	}
 
@@ -74,7 +74,7 @@ func TestAllowAllRuleCheck(t *testing.T) {
 			if len(got) != 1 {
 				t.Fatalf("want 1 finding, got %d: %+v", len(got), got)
 			}
-			if got[0].CheckID != "PG004" || got[0].ResourceName != "test" || !strings.Contains(got[0].Message, tt.want) {
+			if got[0].CheckID != "NR004" || got[0].ResourceName != "test" || !strings.Contains(got[0].Message, tt.want) {
 				t.Errorf("unexpected finding: %+v\nwant message containing  %q", got[0], tt.want)
 			}
 		})

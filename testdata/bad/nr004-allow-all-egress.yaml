@@ -1,24 +1,24 @@
-# PG004: "db" has a policy, but its only rule allows every pod in every namespace (namespaceSelector: {} with no podSelector).
-# It looks locked down, but anything in the cluster can reach the database on 5432.
+# NR004: "worker" has an egress policy, but the rule has ports and no "to",
+# so it can reach any destination on 443, not just the API it needs.
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: pg004-ingress
+  name: nr004-egress
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: db
-  namespace: pg004-ingress
+  name: worker
+  namespace: nr004-egress
 spec:
   selector:
-    matchLabels: { app: db }
+    matchLabels: { app: worker }
   template:
     metadata:
-      labels: { app: db }
+      labels: { app: worker }
     spec:
       containers:
-        - name: db
+        - name: worker
           image: nginx:1.27
           resources:
             requests:
@@ -32,7 +32,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: default-deny-ingress
-  namespace: pg004-ingress
+  namespace: nr004-egress
 spec:
   podSelector: {}
   policyTypes: [Ingress]
@@ -40,15 +40,13 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: db-allow-from-anywhere
-  namespace: pg004-ingress
+  name: worker-egress
+  namespace: nr004-egress
 spec:
   podSelector:
-    matchLabels: { app: db }
-  policyTypes: [Ingress]
-  ingress:
-    - from:
-        - namespaceSelector: {}
-      ports:
-        - port: 5432
+    matchLabels: { app: worker }
+  policyTypes: [Egress]
+  egress:
+    - ports:
+        - port: 443
           protocol: TCP

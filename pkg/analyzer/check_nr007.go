@@ -8,7 +8,7 @@ import (
 
 type policyNotEvaluatedCheck struct{}
 
-func (policyNotEvaluatedCheck) ID() string           { return "PG007" }
+func (policyNotEvaluatedCheck) ID() string           { return "NR007" }
 func (policyNotEvaluatedCheck) Title() string        { return "Policy not evaluated" }
 func (policyNotEvaluatedCheck) Severity() Severity   { return SeverityInfo }
 func (policyNotEvaluatedCheck) DefaultEnabled() bool { return true }
@@ -30,7 +30,7 @@ func (c policyNotEvaluatedCheck) Run(in Input) []Finding {
 		if u.Namespace == "" {
 			f.Message = fmt.Sprintf("%s %q is cluster-wide and not evaluated, so findings in every namespace may be wrong", kind, u.Name)
 		} else {
-			f.Message = fmt.Sprintf("%s %q is not evaluated, so findings in namespace %q (PG001, PG002, PG004-PG006) may be wrong", kind, u.Name, u.Namespace)
+			f.Message = fmt.Sprintf("%s %q is not evaluated, so findings in namespace %q (NR001, NR002, NR004-NR006) may be wrong", kind, u.Name, u.Namespace)
 		}
 		f.Recommendation = "Review this policy alongside Nerion's findings: it can allow or deny traffic that Kubernetes NetworkPolicies don't show."
 		findings = append(findings, f)

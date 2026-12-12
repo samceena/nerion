@@ -59,7 +59,7 @@ func (s *Severity) UnmarshalText(b []byte) error {
 
 // Finding is one problem a check found, in a namespace or a policy.
 type Finding struct {
-	CheckID        string   `json:"checkId"` // e.g. "PG001"
+	CheckID        string   `json:"checkId"` // e.g. "NR001"
 	Title          string   `json:"title"`
 	Severity       Severity `json:"severity"`
 	Namespace      string   `json:"namespace"`

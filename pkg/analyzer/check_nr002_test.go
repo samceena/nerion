@@ -48,12 +48,12 @@ func TestMissingIngressDefaultDenyCheck(t *testing.T) {
 			want:     true,
 		},
 		{
-			name:     "catch-all that allows all ingress still counts (PG004 flags the rule)",
+			name:     "catch-all that allows all ingress still counts (NR004 flags the rule)",
 			policies: []networkingv1.NetworkPolicy{allowAllIngress},
 			want:     false,
 		},
 		{
-			name:     "no policies at all is left to PG001",
+			name:     "no policies at all is left to NR001",
 			policies: nil,
 			want:     false,
 		},
@@ -70,7 +70,7 @@ func TestMissingIngressDefaultDenyCheck(t *testing.T) {
 			if flagged := len(got) == 1; flagged != tt.want {
 				t.Fatalf("flagged = %v, want %v (findingds: %+v)", flagged, tt.want, got)
 			}
-			if tt.want && (got[0].CheckID != "PG002" || got[0].Namespace != "shop" || got[0].Remediation == "") {
+			if tt.want && (got[0].CheckID != "NR002" || got[0].Namespace != "shop" || got[0].Remediation == "") {
 				t.Errorf("unexpected finding: %+v", got[0])
 			}
 		})

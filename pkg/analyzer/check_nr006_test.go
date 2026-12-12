@@ -24,7 +24,7 @@ func TestMissingEgressDefaultDenyCheck(t *testing.T) {
 		{"ingress-only default-deny does not cover egress", []networkingv1.NetworkPolicy{policy("shop", "deny")}, true},
 		{"egress: [] with policyTypes omitted does not imply Egress", []networkingv1.NetworkPolicy{emptyEgress}, true},
 		{"a policy selecting only some pods is not a catch-all", []networkingv1.NetworkPolicy{withTypes(selecting("shop", "api-only", map[string]string{"app": "api"}), networkingv1.PolicyTypeEgress)}, true},
-		{"no policies at all is left to PG001", nil, false},
+		{"no policies at all is left to NR001", nil, false},
 	}
 
 	for _, tt := range tests {
@@ -36,7 +36,7 @@ func TestMissingEgressDefaultDenyCheck(t *testing.T) {
 				t.Fatalf("flagged = %v, want %v (findings: %+v)",
 					flagged, tt.want, got)
 			}
-			if tt.want && (got[0].CheckID != "PG006" || got[0].Namespace !=
+			if tt.want && (got[0].CheckID != "NR006" || got[0].Namespace !=
 				"shop" || got[0].Remediation == "") {
 				t.Errorf("unexpected finding: %+v", got[0])
 			}
@@ -49,10 +49,10 @@ func TestMissingEgressDefaultDenyIsOptIn(t *testing.T) {
 		NetworkPolicies: []networkingv1.NetworkPolicy{policy("shop", "deny")},
 		Workloads:       []Workload{workload("shop", "api")},
 	}
-	hasPG006 := func(fs []Finding) bool {
+	hasNR006 := func(fs []Finding) bool {
 		return slices.ContainsFunc(fs, func(f Finding) bool {
 			return f.CheckID ==
-				"PG006"
+				"NR006"
 		})
 	}
 
@@ -60,16 +60,16 @@ func TestMissingEgressDefaultDenyIsOptIn(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if hasPG006(off) {
-		t.Error("PG006 ran with default options; it should be opt-in")
+	if hasNR006(off) {
+		t.Error("NR006 ran with default options; it should be opt-in")
 	}
 
-	on, err := Analyze(in, Options{EnabledChecks: []string{"PG006"}})
+	on, err := Analyze(in, Options{EnabledChecks: []string{"NR006"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !hasPG006(on) {
-		t.Error("PG006 did not run with --enable-checks PG006")
+	if !hasNR006(on) {
+		t.Error("NR006 did not run with --enable-checks NR006")
 	}
 }
 
@@ -90,6 +90,6 @@ func TestDefaultDenyEgressYAML(t *testing.T) {
 			p.Spec.Egress)
 	}
 	if got := (allowAllRuleCheck{}).Run(Input{NetworkPolicies: []networkingv1.NetworkPolicy{p}}); len(got) != 0 {
-		t.Errorf("our own fix trips PG004: %+v", got)
+		t.Errorf("our own fix trips NR004: %+v", got)
 	}
 }

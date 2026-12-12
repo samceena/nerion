@@ -34,7 +34,7 @@ type Workload struct {
 }
 
 // UnevaluatedPolicy is a policy Nerion can see but does not analyze,
-// for example a Calico or Cilium policy. Check PG007 reports these.
+// for example a Calico or Cilium policy. Check NR007 reports these.
 type UnevaluatedPolicy struct {
 	APIVersion string
 	Kind       string

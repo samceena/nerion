@@ -1,24 +1,24 @@
-# PG003: the policy's podSelector has a typo ("payment" instead of
-# "payments"), so it selects no pods and protects nothing.
+# NR004: "db" has a policy, but its only rule allows every pod in every namespace (namespaceSelector: {} with no podSelector).
+# It looks locked down, but anything in the cluster can reach the database on 5432.
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: pg003
+  name: nr004-ingress
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: payments
-  namespace: pg003
+  name: db
+  namespace: nr004-ingress
 spec:
   selector:
-    matchLabels: { app: payments }
+    matchLabels: { app: db }
   template:
     metadata:
-      labels: { app: payments }
+      labels: { app: db }
     spec:
       containers:
-        - name: payments
+        - name: db
           image: nginx:1.27
           resources:
             requests:
@@ -32,7 +32,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: default-deny-ingress
-  namespace: pg003
+  namespace: nr004-ingress
 spec:
   podSelector: {}
   policyTypes: [Ingress]
@@ -40,16 +40,15 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: payments-allow-from-checkout
-  namespace: pg003
+  name: db-allow-from-anywhere
+  namespace: nr004-ingress
 spec:
   podSelector:
-    matchLabels: { app: payment }  # this is the typo: the pods are labelled app=payments
+    matchLabels: { app: db }
   policyTypes: [Ingress]
   ingress:
     - from:
-        - podSelector:
-            matchLabels: { app: checkout }
+        - namespaceSelector: {}
       ports:
-        - port: 8080
+        - port: 5432
           protocol: TCP

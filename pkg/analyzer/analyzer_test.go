@@ -23,9 +23,9 @@ func (fakeCheck) Run(Input) []Finding    { return nil }
 
 func TestSelectChecks(t *testing.T) {
 	all := []Check{
-		fakeCheck{"PG001", true},
-		fakeCheck{"PG002", true},
-		fakeCheck{"PG006", false}, // opt-in
+		fakeCheck{"NR001", true},
+		fakeCheck{"NR002", true},
+		fakeCheck{"NR006", false}, // opt-in
 	}
 	tests := []struct {
 		name    string
@@ -33,14 +33,14 @@ func TestSelectChecks(t *testing.T) {
 		want    []string
 		wantErr string
 	}{
-		{name: "defaults skip opt-in checks", want: []string{"PG001", "PG002"}},
-		{name: "disable a default check", opts: Options{DisabledChecks: []string{"PG002"}}, want: []string{"PG001"}},
-		{name: "enable an opt-in check", opts: Options{EnabledChecks: []string{"PG006"}}, want: []string{"PG001",
-			"PG002", "PG006"}},
-		{name: "IDs are case-insensitive and trimmed", opts: Options{EnabledChecks: []string{" pg006 "}}, want: []string{"PG001", "PG002", "PG006"}},
-		{name: "unknown disabled ID", opts: Options{DisabledChecks: []string{"PG099"}}, wantErr: "disabled checks"},
-		{name: "unknown enabled ID", opts: Options{EnabledChecks: []string{"PG099"}}, wantErr: "enabled checks"},
-		{name: "same ID enabled and disabled", opts: Options{EnabledChecks: []string{"PG006"}, DisabledChecks: []string{"PG006"}}, wantErr: "both enabled and disabled"},
+		{name: "defaults skip opt-in checks", want: []string{"NR001", "NR002"}},
+		{name: "disable a default check", opts: Options{DisabledChecks: []string{"NR002"}}, want: []string{"NR001"}},
+		{name: "enable an opt-in check", opts: Options{EnabledChecks: []string{"NR006"}}, want: []string{"NR001",
+			"NR002", "NR006"}},
+		{name: "IDs are case-insensitive and trimmed", opts: Options{EnabledChecks: []string{" nr006 "}}, want: []string{"NR001", "NR002", "NR006"}},
+		{name: "unknown disabled ID", opts: Options{DisabledChecks: []string{"NR099"}}, wantErr: "disabled checks"},
+		{name: "unknown enabled ID", opts: Options{EnabledChecks: []string{"NR099"}}, wantErr: "enabled checks"},
+		{name: "same ID enabled and disabled", opts: Options{EnabledChecks: []string{"NR006"}, DisabledChecks: []string{"NR006"}}, wantErr: "both enabled and disabled"},
 	}
 
 	for _, tt := range tests {
@@ -123,7 +123,7 @@ func TestAnalyze(t *testing.T) {
 			t.Fatal(err)
 		}
 		if len(got) != 1 {
-			t.Fatalf("got %d findings, want 1 (PG001 for shop)", len(got))
+			t.Fatalf("got %d findings, want 1 (NR001 for shop)", len(got))
 		}
 		if got[0].SourceFile != "app.yaml" || got[0].SourceLine != 7 {
 			t.Errorf("source = %s:%d, want app.yaml:7 (the first workload)", got[0].SourceFile, got[0].SourceLine)
@@ -131,7 +131,7 @@ func TestAnalyze(t *testing.T) {
 	})
 
 	t.Run("bad options return an error and no findings", func(t *testing.T) {
-		got, err := Analyze(in, Options{DisabledChecks: []string{"PG099"}})
+		got, err := Analyze(in, Options{DisabledChecks: []string{"NR099"}})
 		if err == nil || got != nil {
 			t.Fatalf("got %v, %v; want nil findings and an error", got, err)
 		}
@@ -150,9 +150,9 @@ func TestAnalyze(t *testing.T) {
 
 func TestSortFindings(t *testing.T) {
 	findings := []Finding{
-		{CheckID: "PG003", Severity: SeverityLow, Namespace: "a"},
-		{CheckID: "PG001", Severity: SeverityHigh, Namespace: "b"},
-		{CheckID: "PG004", Severity: SeverityHigh, Namespace: "a"},
+		{CheckID: "NR003", Severity: SeverityLow, Namespace: "a"},
+		{CheckID: "NR001", Severity: SeverityHigh, Namespace: "b"},
+		{CheckID: "NR004", Severity: SeverityHigh, Namespace: "a"},
 	}
 	sortFindings(findings)
 
@@ -160,7 +160,7 @@ func TestSortFindings(t *testing.T) {
 	for _, f := range findings {
 		got = append(got, f.CheckID)
 	}
-	want := []string{"PG004", "PG001", "PG003"}
+	want := []string{"NR004", "NR001", "NR003"}
 	if !slices.Equal(got, want) {
 		t.Errorf("order = %v, want %v", got, want)
 	}

@@ -19,7 +19,7 @@ func sampleReport() Report {
 	return Report{
 		Findings: []analyzer.Finding{
 			{
-				CheckID: "PG001", Title: "Namespace has no NetworkPolicies", Severity: analyzer.SeverityHigh,
+				CheckID: "NR001", Title: "Namespace has no NetworkPolicies", Severity: analyzer.SeverityHigh,
 				Namespace: "shop", ResourceKind: analyzer.KindNamespace, ResourceName: "shop",
 				Message:        `namespace "shop" has 2 workload(s) and no NetworkPolicies`,
 				Recommendation: "Add a default-deny ingress policy.",
@@ -28,7 +28,7 @@ func sampleReport() Report {
 			},
 			// The same check twice on one policy: the SARIF fingerprints must differ.
 			{
-				CheckID: "PG004", Title: "Allow-all rule", Severity: analyzer.SeverityHigh,
+				CheckID: "NR004", Title: "Allow-all rule", Severity: analyzer.SeverityHigh,
 				Namespace: "shop", ResourceKind: analyzer.KindNetworkPolicy, ResourceName: "api",
 				Message:        `policy "api": spec.ingress[0] has no "from", so it allows traffic from every source`,
 				Recommendation: "Allow only the sources that need access.",
@@ -36,7 +36,7 @@ func sampleReport() Report {
 			},
 			// A "|" in the message must not break the markdown table.
 			{
-				CheckID: "PG004", Title: "Allow-all rule", Severity: analyzer.SeverityHigh,
+				CheckID: "NR004", Title: "Allow-all rule", Severity: analyzer.SeverityHigh,
 				Namespace: "shop", ResourceKind: analyzer.KindNetworkPolicy, ResourceName: "api",
 				Message:        `policy "api": spec.ingress[1] peer 0 selects every namespace (TCP/80|443)`,
 				Recommendation: "Allow only the sources that need access.",
@@ -44,21 +44,21 @@ func sampleReport() Report {
 			},
 			// No source file, as in cluster mode: SARIF must leave out locations.
 			{
-				CheckID: "PG003", Title: "Policy selects no pods", Severity: analyzer.SeverityLow,
+				CheckID: "NR003", Title: "Policy selects no pods", Severity: analyzer.SeverityLow,
 				Namespace: "shop", ResourceKind: analyzer.KindNetworkPolicy, ResourceName: "typo",
 				Message:        `policy "typo" selects no pods`,
 				Recommendation: "Check the podSelector labels.",
 			},
 			// Cluster-wide (no namespace), and a "./" path that SARIF must clean.
 			{
-				CheckID: "PG007", Title: "Policy not evaluated", Severity: analyzer.SeverityInfo,
+				CheckID: "NR007", Title: "Policy not evaluated", Severity: analyzer.SeverityInfo,
 				ResourceKind: "GlobalNetworkPolicy.projectcalico.org", ResourceName: "deny-all",
 				Message:        `GlobalNetworkPolicy.projectcalico.org "deny-all" is cluster-wide and not evaluated`,
 				Recommendation: "Review it by hand.",
 				SourceFile:     "./calico/global.yaml", SourceLine: 3,
 			},
 		},
-		NotRun: []string{"PG006"},
+		NotRun: []string{"NR006"},
 	}
 }
 
@@ -75,7 +75,7 @@ func TestWriteGolden(t *testing.T) {
 		report Report
 	}{
 		{"findings", sampleReport()},
-		{"empty", Report{NotRun: []string{"PG006"}}},
+		{"empty", Report{NotRun: []string{"NR006"}}},
 	}
 
 	for _, rc := range reports {
@@ -112,7 +112,7 @@ func TestMarkdownStaysUnderGitHubLimit(t *testing.T) {
 	for i := range 1000 {
 		ns := fmt.Sprintf("ns-%d", i)
 		r.Findings = append(r.Findings, analyzer.Finding{
-			CheckID: "PG001", Severity: analyzer.SeverityHigh,
+			CheckID: "NR001", Severity: analyzer.SeverityHigh,
 			Namespace: ns, ResourceKind: analyzer.KindNamespace, ResourceName: ns,
 			Message: strings.Repeat("x", 500),
 		})

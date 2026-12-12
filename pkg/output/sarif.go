@@ -193,7 +193,7 @@ func locationsFor(f analyzer.Finding) []sarifLocation {
 
 // fingerprint identifies a finding across runs, so an alert keeps its
 // identity when unrelated lines move. One policy can have several findings
-// for the same check (e.g. PG004 on two rules), so repeats get "/2", "/3".
+// for the same check (e.g. NR004 on two rules), so repeats get "/2", "/3".
 // Findings are sorted, so the numbering is the same on every run.
 func fingerprint(f analyzer.Finding, seen map[string]int) string {
 	key := strings.Join([]string{f.CheckID, f.Namespace, f.ResourceKind, f.ResourceName}, "/")

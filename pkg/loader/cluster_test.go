@@ -198,13 +198,13 @@ func TestLoadClusterFeedsAnalyzer(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	var pg001 []string
+	var nr001 []string
 	for _, f := range findings {
-		if f.CheckID == "PG001" {
-			pg001 = append(pg001, f.Namespace)
+		if f.CheckID == "NR001" {
+			nr001 = append(nr001, f.Namespace)
 		}
 	}
-	if !slices.Equal(pg001, []string{"other"}) {
-		t.Errorf("PG001 fired for %v, want [other]", pg001)
+	if !slices.Equal(nr001, []string{"other"}) {
+		t.Errorf("NR001 fired for %v, want [other]", nr001)
 	}
 }

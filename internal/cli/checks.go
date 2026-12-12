@@ -17,7 +17,7 @@ func newChecksCommand() *cobra.Command {
 		Use:   "checks [CHECK-ID]",
 		Short: "List the checks nerion runs, or describe one",
 		Example: "  kubectl nerion checks\n" +
-			"  kubectl nerion checks PG004",
+			"  kubectl nerion checks NR004",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 1 {

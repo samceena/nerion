@@ -26,7 +26,7 @@ var Formats = []Format{FormatTable, FormatJSON, FormatSARIF, FormatMarkdown}
 // Report holds everything a format needs to print one run.
 type Report struct {
 	Findings []analyzer.Finding
-	// NotRun lists opt-in checks that were not turned on, e.g. PG006.
+	// NotRun lists opt-in checks that were not turned on, e.g. NR006.
 	NotRun []string
 }
 
