@@ -1,0 +1,46 @@
+name: Self-check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  security-events: write
+
+concurrency:
+  group: self-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bad:
+    name: testdata/bad (this one should fail)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: nerion
+        uses: ./
+        continue-on-error: true
+        with:
+          path: testdata/bad
+          fail-on: high
+          enable-checks: NR006
+          comment: "false"
+      - name: Expect findings
+        if: steps.nerion.outcome != 'failure'
+        run: |
+          echo "::error::Nerion should have failed on testdata/bad"
+          exit 1
+
+  good:
+    name: testdata/good (should pass)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          path: testdata/good
+          fail-on: low
+          enable-checks: NR006
+          sarif: "false"

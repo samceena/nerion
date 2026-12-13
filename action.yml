@@ -1,0 +1,106 @@
+name: Nerion
+description: Find gaps and overly permissive rules in Kubernetes NetworkPolicies
+author: samceena
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  path:
+    description: Directory or file with Kubernetes manifests, relative to the repo root
+    default: "."
+  fail-on:
+    description: Fail the job if any finding is at or above this severity (none, info, low, medium, high, critical)
+    default: high
+  comment:
+    description: Post or update a comment with the findings on pull requests
+    default: "true"
+  sarif:
+    description: Upload findings to the repository's Security tab (needs code scanning)
+    default: "true"
+  exclude-namespaces:
+    description: Comma-separated namespaces to skip (replaces the defaults)
+    default: ""
+  disable-checks:
+    description: Comma-separated check IDs to turn off, e.g. NR003
+    default: ""
+  enable-checks:
+    description: Comma-separated opt-in check IDs to turn on, e.g. NR006
+    default: ""
+  github-token:
+    description: Token used to post the pull request comment
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v6
+      with:
+        go-version-file: ${{ github.action_path }}/go.mod
+        cache-dependency-path: ${{ github.action_path }}/go.sum
+    - name: Build Nerion
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: go build -o "$RUNNER_TEMP/kubectl-nerion" ./cmd/kubectl-nerion
+    - name: Run Nerion
+      id: run
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        SARIF: ${{ inputs.sarif }}
+        EXCLUDE: ${{ inputs.exclude-namespaces }}
+        DISABLE: ${{ inputs.disable-checks }}
+        ENABLE: ${{ inputs.enable-checks }}
+      run: |
+        nerion="$RUNNER_TEMP/kubectl-nerion"
+        args=(analyze -f "$INPUT_PATH")
+        if [ -n "$EXCLUDE" ]; then args+=(--exclude-namespaces "$EXCLUDE"); fi
+        if [ -n "$DISABLE" ]; then args+=(--disable-checks "$DISABLE"); fi
+        if [ -n "$ENABLE" ]; then args+=(--enable-checks "$ENABLE"); fi
+
+        "$nerion" "${args[@]}" -o markdown > "$RUNNER_TEMP/nerion.md"
+        if [ "$SARIF" = "true" ]; then
+          "$nerion" "${args[@]}" -o sarif > "$RUNNER_TEMP/nerion.sarif"
+        fi
+
+        set +e
+        "$nerion" "${args[@]}" --fail-on "$FAIL_ON"
+        code=$?
+        set -e
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        if [ "$code" -ge 2 ]; then exit "$code"; fi
+
+    - name: Comment on pull request
+      if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      continue-on-error: true
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        REPO: ${{ github.repository }}
+        PR: ${{ github.event.pull_request.number }}
+      run: |
+        marker='<!-- nerion-report -->'
+        id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
+          --jq ".[] | select(.body | contains(\"$marker\")) | .id" | head -n 1)
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$RUNNER_TEMP/nerion.md" > /dev/null
+        else
+          gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@"$RUNNER_TEMP/nerion.md" > /dev/null
+        fi
+
+    - name: Upload SARIF
+      if: inputs.sarif == 'true'
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ runner.temp }}/nerion.sarif
+        category: nerion
+
+    - name: Check findings
+      if: steps.run.outputs.exit-code == '1'
+      shell: bash
+      env:
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        echo "::error::Nerion found issues at or above '$FAIL_ON'. See the table above or the PR comment."
+        exit 1
