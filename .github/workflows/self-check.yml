@@ -2,6 +2,8 @@ name: Self-check
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -28,9 +30,9 @@ jobs:
           enable-checks: NR006
           comment: "false"
       - name: Expect findings
-        if: steps.nerion.outcome != 'failure'
+        if: steps.nerion.outputs.exit-code != '1'
         run: |
-          echo "::error::Nerion should have failed on testdata/bad"
+          echo "::error::Expected exit code 1 (findings) on testdata/bad, got '${{steps.nerion.outputs.exit-code }}'"
           exit 1
 
   good:

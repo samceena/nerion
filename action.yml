@@ -104,3 +104,8 @@ runs:
       run: |
         echo "::error::Nerion found issues at or above '$FAIL_ON'. See the table above or the PR comment."
         exit 1
+
+outputs:
+  exit-code:
+    description: "0: no findings at or above fail-on, 1: findings at or above fail-on, 2: error"
+    value: ${{ steps.run.outputs.exit-code }}
