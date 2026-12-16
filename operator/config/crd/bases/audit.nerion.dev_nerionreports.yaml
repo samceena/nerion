@@ -1,0 +1,145 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.22.0
+  name: nerionreports.audit.nerion.dev
+spec:
+  group: audit.nerion.dev
+  names:
+    categories:
+    - nerion
+    kind: NerionReport
+    listKind: NerionReportList
+    plural: nerionreports
+    shortNames:
+    - npr
+    singular: nerionreport
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .summary.high
+      name: High
+      type: integer
+    - jsonPath: .summary.medium
+      name: Medium
+      type: integer
+    - jsonPath: .summary.low
+      name: Low
+      type: integer
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: NerionReport holds one namespace's findings from a NerionAudit.
+          Only the operator writes it.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          lastRunTime:
+            description: lastRunTime is when the audit last wrote this report.
+            format: date-time
+            type: string
+          metadata:
+            type: object
+          results:
+            description: results are the findings, sorted by severity. At most 500
+              are kept.
+            items:
+              description: ReportResult is one finding from a check.
+              properties:
+                checkID:
+                  description: checkID is the check that produced the finding, such
+                    as NR001.
+                  pattern: ^NR[0-9]{3}$
+                  type: string
+                message:
+                  description: message describes the specific problem.
+                  type: string
+                recommendation:
+                  description: recommendation explains how to fix it.
+                  type: string
+                resource:
+                  description: resource is the object the finding is about.
+                  properties:
+                    kind:
+                      description: kind is Namespace or NetworkPolicy.
+                      type: string
+                    name:
+                      description: name is the object's name.
+                      type: string
+                  required:
+                  - kind
+                  - name
+                  type: object
+                severity:
+                  description: severity is the finding's severity.
+                  enum:
+                  - critical
+                  - high
+                  - medium
+                  - low
+                  - info
+                  type: string
+                title:
+                  description: title is the check's short title.
+                  type: string
+              required:
+              - checkID
+              - message
+              - resource
+              - severity
+              - title
+              type: object
+            maxItems: 500
+            type: array
+            x-kubernetes-list-type: atomic
+          summary:
+            description: summary counts the findings in this namespace.
+            properties:
+              critical:
+                format: int32
+                type: integer
+              high:
+                format: int32
+                type: integer
+              info:
+                format: int32
+                type: integer
+              low:
+                format: int32
+                type: integer
+              medium:
+                format: int32
+                type: integer
+            required:
+            - critical
+            - high
+            - info
+            - low
+            - medium
+            type: object
+          truncated:
+            description: truncated is true when there were more findings than results
+              holds.
+            type: boolean
+        type: object
+    served: true
+    storage: true
+    subresources: {}

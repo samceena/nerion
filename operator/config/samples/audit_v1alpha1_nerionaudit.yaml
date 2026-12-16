@@ -1,0 +1,12 @@
+apiVersion: audit.nerion.dev/v1alpha1
+kind: NerionAudit
+metadata:
+  labels:
+    app.kubernetes.io/name: nerion-operator
+    app.kubernetes.io/managed-by: kustomize
+  name: default
+spec:
+  namespaceSelector: {}
+  excludeNamespaces: [kube-system, kube-public, kube-node-lease, local-path-storage]
+  enabledChecks: [NR006]
+  resyncPeriod: 10m
