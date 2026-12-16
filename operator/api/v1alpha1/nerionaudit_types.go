@@ -69,7 +69,7 @@ type NerionAuditStatus struct {
 
 	// summary counts findings across all audited namespaces.
 	// +optional
-	Summary SeveritySummary `json:"summary,omitzero"`
+	Summary SeveritySummary `json:"summary"`
 
 	// conditions describe the audit's state. The Ready condition is True after a successful run.
 	// +listType=map

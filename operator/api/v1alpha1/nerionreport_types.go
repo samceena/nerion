@@ -70,7 +70,7 @@ type NerionReport struct {
 
 	// summary counts the findings in this namespace.
 	// +optional
-	Summary SeveritySummary `json:"summary,omitzero"`
+	Summary SeveritySummary `json:"summary"`
 
 	// results are the findings, sorted by severity. At most 500 are kept.
 	// +kubebuilder:validation:MaxItems=500
