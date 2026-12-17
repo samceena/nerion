@@ -16,11 +16,11 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - uses: golangci/golangci-lint-action@v8
+      - uses: golangci/golangci-lint-action@v9
         with:
           version: v2.15
           install-only: true
@@ -29,8 +29,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - name: Check go.mod is tidy
@@ -39,3 +39,31 @@ jobs:
           git diff --exit-code go.mod go.sum
       - run: make vet
       - run: make test
+
+  # The operator is a separate Go module, so the jobs above (which run in the
+  # repo root) never reach it. Its Makefile comes from kubebuilder.
+  operator:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: operator
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: operator/go.mod
+          cache-dependency-path: operator/go.sum
+      - name: Check go.mod is tidy
+        run: |
+          go mod tidy
+          git diff --exit-code go.mod go.sum
+      - name: Check CRDs and RBAC are regenerated
+        run: |
+          make manifests
+          git diff --exit-code config/
+      - name: Lint (builds golangci-lint with the logcheck plugin)
+        run: make lint
+      - name: Test (envtest)
+        run: make test
+      - name: Build the image
+        run: make docker-build IMG=nerion-operator:ci
