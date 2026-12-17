@@ -1,0 +1,149 @@
+# Corrected NetworkPolicies for the Nerion demo. Apply after bad-policies.yaml:
+# policies with the same name are replaced, the rest are added. The file is
+# complete on its own: every shop namespace gets an ingress default-deny plus
+# narrow allows, so `analyze -f app.yaml -f fixes.yaml` reports nothing.
+# The Calico policy stays: NR007 (Info) remains, because Nerion still can't evaluate it.
+
+# shop-payments: deny by default, allow only checkout (fixes NR001).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: shop-payments
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-checkout-to-payments
+  namespace: shop-payments
+spec:
+  podSelector:
+    matchLabels:
+      app: payments-api
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: shop-checkout
+          podSelector:
+            matchLabels:
+              app: checkout-api
+      ports:
+        - port: 80
+---
+# shop-checkout: add the default-deny (fixes NR002) and fix the label typo (fixes NR003).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: shop-checkout
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-to-checkout
+  namespace: shop-checkout
+spec:
+  podSelector:
+    matchLabels:
+      app: checkout-api
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: shop-frontend
+          podSelector:
+            matchLabels:
+              app: web
+      ports:
+        - port: 80
+---
+# shop-db: keep the default-deny, and let only the checkout and payments APIs
+# reach the database (fixes NR004).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: shop-db
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-postgres
+  namespace: shop-db
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: shop-checkout
+          podSelector:
+            matchLabels:
+              app: checkout-api
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: shop-payments
+          podSelector:
+            matchLabels:
+              app: payments-api
+      ports:
+        - port: 5432
+---
+# shop-frontend: keep the default-deny, and let the web pods call only checkout
+# and DNS (fixes NR005).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: shop-frontend
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-web-egress
+  namespace: shop-frontend
+spec:
+  podSelector:
+    matchLabels:
+      app: web
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: shop-checkout
+          podSelector:
+            matchLabels:
+              app: checkout-api
+      ports:
+        - port: 80
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP

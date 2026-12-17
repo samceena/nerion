@@ -1,0 +1,14 @@
+# Block all incoming traffic to the operator's namespace.
+# Metrics (port 8443) are allowed separately in allow-metrics-traffic.yaml.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  labels:
+    app.kubernetes.io/name: nerion-operator
+    app.kubernetes.io/managed-by: kustomize
+  name: default-deny-ingress
+  namespace: system
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress

@@ -1,4 +1,4 @@
-.PHONY: tidy build test cover lint fmt vet check clean
+.PHONY: tidy build test cover lint fmt vet check clean demo demo-clean
 
 BINARY := kubectl-nerion
 
@@ -40,3 +40,13 @@ clean:
 check-code-yaml-tab-spacing:
 	sed -n '/^const .*= `/,/^`/p' $(FILE) | cat -vet
 # usage: make check-code-yaml-tab-spacing FILE=pkg/loader/files_test.go. Look for ^I`, which marks a tab, if valid ^I will not be returned
+
+# Demo on a local kind cluster with Calico (needs docker, kind, kubectl, go).
+DEMO_CLUSTER ?= nerion-demo
+
+demo:
+	CLUSTER=$(DEMO_CLUSTER) ./hack/demo/demo.sh
+
+demo-clean:
+	kind delete cluster --name $(DEMO_CLUSTER)
+

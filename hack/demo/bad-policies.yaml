@@ -1,0 +1,95 @@
+# Deliberately flawed NetworkPolicies for the Nerion demo: one mistake per check.
+# Apply after app.yaml. fixes.yaml replaces them with correct policies.
+#
+#   shop-payments  no policies at all                      -> NR001
+#   shop-checkout  a policy, but no default-deny           -> NR002
+#                  a typo in the pod selector              -> NR003
+#   shop-db        allows ingress from every namespace     -> NR004
+#   shop-frontend  egress to the whole internet            -> NR005
+#   cluster-wide   a Calico policy Nerion can't evaluate   -> NR007
+
+# shop-checkout: "chekout-api" is a typo, so this policy selects no pods (NR003).
+# It's also the only policy in the namespace, so nothing denies by default (NR002).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-to-checkout
+  namespace: shop-checkout
+spec:
+  podSelector:
+    matchLabels:
+      app: chekout-api
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: shop-frontend
+      ports:
+        - port: 80
+---
+# shop-db: the default-deny is right...
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: shop-db
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+# ...but this allow rule lets any pod in any namespace reach the database (NR004).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-postgres
+  namespace: shop-db
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: {}
+      ports:
+        - port: 5432
+---
+# shop-frontend: ingress is denied by default...
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: shop-frontend
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+# ...but the web pods may send traffic anywhere on the internet (NR005).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-web-egress
+  namespace: shop-frontend
+spec:
+  podSelector:
+    matchLabels:
+      app: web
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+---
+# Cluster-wide Calico policy, as a platform team might add for monitoring.
+# Nerion detects it but doesn't evaluate Calico policies, so it reports NR007 (Info).
+# It only selects pods labelled app=prometheus, so it changes nothing in the demo.
+apiVersion: crd.projectcalico.org/v1
+kind: GlobalNetworkPolicy
+metadata:
+  name: allow-prometheus-scrape
+spec:
+  selector: app == 'prometheus'
+  types: [Ingress]
+  ingress:
+    - action: Allow
