@@ -20,7 +20,11 @@ import (
 	"context"
 	"crypto/tls"
 	"flag"
+	"log/slog"
 	"os"
+	"time"
+
+	"github.com/go-logr/logr"
 
 	// Import all Kubernetes client auth plugins (e.g. Azure, GCP, OIDC, etc.)
 	// to ensure that exec-entrypoint and run can make use of them.
@@ -29,7 +33,10 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
+	"k8s.io/client-go/discovery"
+	"k8s.io/client-go/discovery/cached/memory"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
+	"k8s.io/client-go/metadata"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/cache"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -97,6 +104,7 @@ func main() {
 	flag.Parse()
 
 	ctrl.SetLogger(zap.New(zap.UseFlagOptions(&opts)))
+	slog.SetDefault(slog.New(logr.ToSlogHandler(ctrl.Log.WithName("loader"))))
 
 	// if the enable-http2 flag is false (the default), http/2 should be disabled
 	// due to its vulnerabilities. More specifically, disabling http/2 will
@@ -195,10 +203,31 @@ func main() {
 		os.Exit(1)
 	}
 
+	// NR007: discovery finds which non-core policy kinds the cluster serves. It is
+	// cached in memory and refreshed every 10 minutes; the metadata client lists
+	// those policies by name only.
+	discoveryClient, err := discovery.NewDiscoveryClientForConfig(mgr.GetConfig())
+	if err != nil {
+		setupLog.Error(err, "Failed to create discovery client")
+		os.Exit(1)
+	}
+	cachedDiscovery := memory.NewMemCacheClient(discoveryClient)
+	metadataClient, err := metadata.NewForConfig(mgr.GetConfig())
+	if err != nil {
+		setupLog.Error(err, "Failed to create metadata client")
+		os.Exit(1)
+	}
+	if err := mgr.Add(controller.RefreshDiscovery(cachedDiscovery, 10*time.Minute)); err != nil {
+		setupLog.Error(err, "Failed to add discovery refresh runnable")
+		os.Exit(1)
+	}
+
 	if err := (&controller.NerionAuditReconciler{
-		Client:   mgr.GetClient(),
-		Scheme:   mgr.GetScheme(),
-		Recorder: mgr.GetEventRecorder("nerion"),
+		Client:    mgr.GetClient(),
+		Scheme:    mgr.GetScheme(),
+		Recorder:  mgr.GetEventRecorder("nerion"),
+		Discovery: cachedDiscovery,
+		Metadata:  metadataClient,
 	}).SetupWithManager(mgr); err != nil {
 		setupLog.Error(err, "Failed to create controller", "controller", "nerionaudit")
 		os.Exit(1)

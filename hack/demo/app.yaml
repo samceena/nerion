@@ -1,0 +1,136 @@
+# Demo app for Nerion: a pretend online shop split across four namespaces.
+#
+# Each Deployment runs plain nginx. The names (web, checkout-api, payments-api,
+# postgres) are only names: Nerion never looks inside containers. It only reads
+# namespaces, pod labels and NetworkPolicies.
+#
+# This file has no NetworkPolicies on purpose. The demo adds them in two steps:
+#   bad-policies.yaml  policies with deliberate mistakes, one per check
+#   fixes.yaml         the corrected policies
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop-frontend
+  labels:
+    app.kubernetes.io/part-of: shop
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop-checkout
+  labels:
+    app.kubernetes.io/part-of: shop
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop-payments
+  labels:
+    app.kubernetes.io/part-of: shop
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop-db
+  labels:
+    app.kubernetes.io/part-of: shop
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: shop-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+        tier: frontend
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.30-alpine
+          ports:
+            - containerPort: 80
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout-api
+  namespace: shop-checkout
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: checkout-api
+  template:
+    metadata:
+      labels:
+        app: checkout-api
+        tier: backend
+    spec:
+      containers:
+        - name: checkout-api
+          image: nginx:1.30-alpine
+          ports:
+            - containerPort: 80
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments-api
+  namespace: shop-payments
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payments-api
+  template:
+    metadata:
+      labels:
+        app: payments-api
+        tier: backend
+    spec:
+      containers:
+        - name: payments-api
+          image: nginx:1.30-alpine
+          ports:
+            - containerPort: 80
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: shop-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+        tier: data
+    spec:
+      containers:
+        - name: postgres
+          image: nginx:1.30-alpine
+          ports:
+            - containerPort: 80
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }

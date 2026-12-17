@@ -30,6 +30,8 @@ import (
 	"k8s.io/apimachinery/pkg/labels"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/client-go/discovery"
+	"k8s.io/client-go/metadata"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -62,6 +64,11 @@ type NerionAuditReconciler struct {
 	client.Client
 	Scheme   *runtime.Scheme
 	Recorder recorder.EventRecorder
+
+	// Discovery and Metadata let the reconciler find non-core policies (Calico,
+	// Cilium, AdminNetworkPolicy, AWS) for NR007. If either is nil, NR007 is skipped.
+	Discovery discovery.DiscoveryInterface
+	Metadata  metadata.Interface
 }
 
 // +kubebuilder:rbac:groups=audit.nerion.dev,resources=nerionaudits,verbs=get;list;watch;create
@@ -70,6 +77,13 @@ type NerionAuditReconciler struct {
 // +kubebuilder:rbac:groups="",resources=namespaces;pods,verbs=get;list;watch
 // +kubebuilder:rbac:groups=networking.k8s.io,resources=networkpolicies,verbs=get;list;watch
 // +kubebuilder:rbac:groups=events.k8s.io,resources=events,verbs=create;patch
+
+// Non-core policies, for NR007: list only, never read their contents or change them.
+// +kubebuilder:rbac:groups=projectcalico.org;crd.projectcalico.org,resources=networkpolicies;globalnetworkpolicies,verbs=list
+// +kubebuilder:rbac:groups=cilium.io,resources=ciliumnetworkpolicies;ciliumclusterwidenetworkpolicies,verbs=list
+// +kubebuilder:rbac:groups=policy.networking.k8s.io,resources=clusternetworkpolicies;adminnetworkpolicies;baselineadminnetworkpolicies,verbs=list
+// +kubebuilder:rbac:groups=networking.k8s.aws,resources=clusternetworkpolicies;applicationnetworkpolicies,verbs=list
+// +kubebuilder:rbac:groups=vpcresources.k8s.aws;eks.amazonaws.com,resources=securitygrouppolicies,verbs=list
 
 // Reconcile audits the cluster for one NerionAudit.
 func (r *NerionAuditReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
@@ -97,7 +111,11 @@ func (r *NerionAuditReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 	if err != nil {
 		return ctrl.Result{}, r.markInvalid(ctx, &audit, err)
 	}
-	in := loader.FromCluster(namespaces.Items, policies.Items, pods.Items, nil)
+	var unevaluated []analyzer.UnevaluatedPolicy
+	if r.Discovery != nil && r.Metadata != nil {
+		unevaluated = loader.ListUnevaluated(ctx, r.Discovery, r.Metadata, "")
+	}
+	in := loader.FromCluster(namespaces.Items, policies.Items, pods.Items, unevaluated)
 	findings, err := analyzer.Analyze(in, opts)
 	if err != nil {
 		return ctrl.Result{}, r.markInvalid(ctx, &audit, err)
@@ -186,14 +204,21 @@ func resyncPeriod(audit *auditv1alpha1.NerionAudit) time.Duration {
 
 // writeReports creates or updates one NerionReport per audited namespace,
 // then deletes this audit's reports in namespaces it no longer covers.
+// Cluster-wide findings (NR007 for a cluster-scoped policy) go in every report,
+// because they can affect the findings in every namespace.
 func (r *NerionAuditReconciler) writeReports(ctx context.Context, audit *auditv1alpha1.NerionAudit, audited []string, findings []analyzer.Finding) error {
 	byNamespace := map[string][]analyzer.Finding{}
+	var clusterWide []analyzer.Finding
 	for _, f := range findings {
+		if f.Namespace == "" {
+			clusterWide = append(clusterWide, f)
+			continue
+		}
 		byNamespace[f.Namespace] = append(byNamespace[f.Namespace], f)
 	}
 
 	for _, ns := range audited {
-		if err := r.writeReport(ctx, audit, ns, byNamespace[ns]); err != nil {
+		if err := r.writeReport(ctx, audit, ns, slices.Concat(byNamespace[ns], clusterWide)); err != nil {
 			return err
 		}
 	}

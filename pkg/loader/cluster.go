@@ -63,7 +63,7 @@ func LoadCluster(ctx context.Context, c Clients, namespace string) (analyzer.Inp
 	if err != nil {
 		return analyzer.Input{}, fmt.Errorf("listing pods: %w", err)
 	}
-	unevaluated := listUnevaluated(ctx, c, namespace)
+	unevaluated := ListUnevaluated(ctx, c.Discovery, c.Metadata, namespace)
 	return FromCluster(namespaces, policies.Items, pods.Items, unevaluated), nil
 }
 
@@ -123,12 +123,12 @@ func policyApplies(p corev1.Pod) bool {
 	return p.Status.Phase != corev1.PodSucceeded && p.Status.Phase != corev1.PodFailed
 }
 
-// listUnevaluated finds the non-core policy kinds the cluster serves (Calico,
-// Cilium, AdminNetworkPolicy, e.t.c) and lists their objects for NR007 by name only.
-// The Problems are logged and not returned: a forbidden list or a broken API
-// group should not stop the analysis.
-func listUnevaluated(ctx context.Context, c Clients, namespace string) []analyzer.UnevaluatedPolicy {
-	resources, err := c.Discovery.ServerPreferredResources()
+// ListUnevaluated finds the non-core policy kinds the cluster serves (Calico,
+// Cilium, AdminNetworkPolicy, etc.) and lists their objects by name only, for NR007.
+// An empty namespace means all namespaces. Problems are logged, not returned,
+// a forbidden list or a broken API group should not stop the analysis.
+func ListUnevaluated(ctx context.Context, disco discovery.DiscoveryInterface, meta metadata.Interface, namespace string) []analyzer.UnevaluatedPolicy {
+	resources, err := disco.ServerPreferredResources()
 	if err != nil {
 		slog.Warn("some API groups could not be discovered, non-core policies may be missed", "error", err)
 	}
@@ -152,7 +152,7 @@ func listUnevaluated(ctx context.Context, c Clients, namespace string) []analyze
 			if r.Namespaced {
 				ns = namespace
 			}
-			items, err := c.Metadata.Resource(gv.WithResource(r.Name)).Namespace(ns).List(ctx, metav1.ListOptions{})
+			items, err := meta.Resource(gv.WithResource(r.Name)).Namespace(ns).List(ctx, metav1.ListOptions{})
 			if err != nil {
 				slog.Warn("cannot list policy kind, skipping it", "group", gv.Group, "kind", r.Kind, "error", err)
 				continue
@@ -174,5 +174,5 @@ func isNonCorePolicy(gk schema.GroupKind) bool {
 	if _, ok := unevaluatedKinds[gk]; ok {
 		return true
 	}
-	return gk.Group != networkingv1.GroupName && strings.Contains(gk.Kind, "NetworkPolicy")
+	return gk.Group != networkingv1.GroupName && looksLikePolicyKind(gk.Kind)
 }

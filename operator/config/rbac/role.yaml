@@ -43,12 +43,41 @@ rules:
   - update
   - watch
 - apiGroups:
+  - cilium.io
+  resources:
+  - ciliumclusterwidenetworkpolicies
+  - ciliumnetworkpolicies
+  verbs:
+  - list
+- apiGroups:
+  - crd.projectcalico.org
+  - projectcalico.org
+  resources:
+  - globalnetworkpolicies
+  - networkpolicies
+  verbs:
+  - list
+- apiGroups:
+  - eks.amazonaws.com
+  - vpcresources.k8s.aws
+  resources:
+  - securitygrouppolicies
+  verbs:
+  - list
+- apiGroups:
   - events.k8s.io
   resources:
   - events
   verbs:
   - create
   - patch
+- apiGroups:
+  - networking.k8s.aws
+  resources:
+  - applicationnetworkpolicies
+  - clusternetworkpolicies
+  verbs:
+  - list
 - apiGroups:
   - networking.k8s.io
   resources:
@@ -57,3 +86,11 @@ rules:
   - get
   - list
   - watch
+- apiGroups:
+  - policy.networking.k8s.io
+  resources:
+  - adminnetworkpolicies
+  - baselineadminnetworkpolicies
+  - clusternetworkpolicies
+  verbs:
+  - list

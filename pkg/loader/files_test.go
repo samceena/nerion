@@ -464,6 +464,12 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicyList
 items: []
 ---
+apiVersion: projectcalico.org/v3
+kind: StagedNetworkPolicy
+metadata:
+  name: try-deny
+  namespace: shop
+---
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -492,7 +498,7 @@ func TestLoadFilesMoreUnevaluatedPolicies(t *testing.T) {
 		// Unknown *NetworkPolicy kind: scope unknown, so cluster-wide even if the YAML sets a namespace.
 		{"crd.antrea.io/v1beta1", "ClusterNetworkPolicy", "antrea-acnp", ""},
 	}
-	// NetworkPolicyList and ConfigMap must be skipped.
+	// NetworkPolicyList, Calico StagedNetworkPolicy (not enforced) and ConfigMap must be skipped.
 	if len(in.UnevaluatedPolicies) != len(tests) {
 		t.Fatalf("got %d unevaluated policies, want %d: %+v", len(in.UnevaluatedPolicies), len(tests), in.UnevaluatedPolicies)
 	}

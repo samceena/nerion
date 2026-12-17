@@ -24,7 +24,11 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/client-go/discovery"
+	"k8s.io/client-go/discovery/cached/memory"
+	"k8s.io/client-go/metadata"
 	"k8s.io/client-go/tools/events"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
@@ -105,6 +109,29 @@ var _ = Describe("NerionAudit Controller", func() {
 		ready := meta.FindStatusCondition(getAudit().Status.Conditions, conditionReady)
 		Expect(ready).NotTo(BeNil())
 		Expect(ready.Status).To(Equal(metav1.ConditionTrue))
+	})
+
+	It("reports a cluster-wide Calico policy as NR007 in every audited namespace", func() {
+		reconciler.Discovery = memory.NewMemCacheClient(discovery.NewDiscoveryClientForConfigOrDie(cfg))
+		reconciler.Metadata = metadata.NewForConfigOrDie(cfg)
+
+		policy := &unstructured.Unstructured{}
+		policy.SetAPIVersion("crd.projectcalico.org/v1")
+		policy.SetKind("GlobalNetworkPolicy")
+		policy.SetName("deny-all")
+		Expect(k8sClient.Create(ctx, policy)).To(Succeed())
+		DeferCleanup(func() {
+			Expect(k8sClient.Delete(ctx, policy)).To(Succeed())
+		})
+
+		reconcileAudit()
+
+		report := getReport()
+		Expect(report.Results).To(ConsistOf(SatisfyAll(
+			HaveField("CheckID", "NR007"),
+			HaveField("Resource.Name", "deny-all"),
+		)))
+		Expect(report.Summary.Info).To(Equal(int32(1)))
 	})
 
 	It("sets Ready=False without retrying when the namespaceSelector is invalid", func() {
