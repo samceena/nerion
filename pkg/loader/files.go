@@ -136,6 +136,15 @@ var unevaluatedKinds = map[schema.GroupKind]bool{
 	{Group: "eks.amazonaws.com", Kind: "SecurityGroupPolicy"}:       false,
 }
 
+// looksLikePolicyKind reports whether a kind that isn't in unevaluatedKinds should
+// still be reported by NR007. Calico's Staged* kinds are skipped because they preview a
+// policy without enforcing it, so they can't change what traffic is allowed.
+func looksLikePolicyKind(kind string) bool {
+	return strings.Contains(kind, "NetworkPolicy") &&
+		!strings.HasSuffix(kind, "List") &&
+		!strings.HasPrefix(kind, "Staged")
+}
+
 func addObject(data []byte, src analyzer.SourceLocation, in *analyzer.Input) error {
 	var tm metav1.TypeMeta
 	if err := yaml.Unmarshal(data, &tm); err != nil {
@@ -220,7 +229,7 @@ func addObject(data []byte, src analyzer.SourceLocation, in *analyzer.Input) err
 		gk := schema.FromAPIVersionAndKind(tm.APIVersion, tm.Kind).GroupKind()
 		clusterScoped, ok := unevaluatedKinds[gk]
 		if !ok {
-			if !strings.Contains(tm.Kind, "NetworkPolicy") || strings.HasSuffix(tm.Kind, "List") {
+			if !looksLikePolicyKind(tm.Kind) {
 				slog.Debug("skipping document", "apiVersion", tm.APIVersion, "kind", tm.Kind)
 				return nil
 			}

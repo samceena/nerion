@@ -74,6 +74,7 @@ func fakeClients(t *testing.T) Clients {
 		}},
 		{GroupVersion: "projectcalico.org/v3", APIResources: []metav1.APIResource{
 			resource("globalnetworkpolicies", "GlobalNetworkPolicy", false),
+			resource("stagednetworkpolicies", "StagedNetworkPolicy", true),
 		}},
 		{GroupVersion: "crd.projectcalico.org/v1", APIResources: []metav1.APIResource{
 			resource("globalnetworkpolicies", "GlobalNetworkPolicy", false),
@@ -93,6 +94,7 @@ func fakeClients(t *testing.T) Clients {
 	}
 	meta := metadatafake.NewSimpleMetadataClient(scheme,
 		partial("projectcalico.org/v3", "GlobalNetworkPolicy", "", "deny-metadata"),
+		partial("projectcalico.org/v3", "StagedNetworkPolicy", "shop", "try-deny"),
 		partial("crd.projectcalico.org/v1", "GlobalNetworkPolicy", "", "deny-metadata"),
 		partial("cilium.io/v2", "CiliumNetworkPolicy", "shop", "allow-dns"),
 		partial("cilium.io/v2", "CiliumNetworkPolicy", "other", "allow-web"),

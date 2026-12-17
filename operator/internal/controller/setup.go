@@ -19,12 +19,15 @@ package controller
 import (
 	"context"
 	"fmt"
+	"time"
 
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/client-go/discovery"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
+	"sigs.k8s.io/controller-runtime/pkg/manager"
 
 	auditv1alpha1 "github.com/samceena/nerion/operator/api/v1alpha1"
 )
@@ -66,4 +69,21 @@ func StreamlinePod(obj any) (any, error) {
 	pod.Spec = corev1.PodSpec{HostNetwork: pod.Spec.HostNetwork}
 	pod.Status = corev1.PodStatus{Phase: pod.Status.Phase}
 	return pod, nil
+}
+
+// RefreshDiscovery returns a runnable that clears the cached API discovery every
+// interval, so policy CRDs installed after startup (for example Cilium) are found.
+func RefreshDiscovery(d discovery.CachedDiscoveryInterface, interval time.Duration) manager.RunnableFunc {
+	return func(ctx context.Context) error {
+		ticker := time.NewTicker(interval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return nil
+			case <-ticker.C:
+				d.Invalidate()
+			}
+		}
+	}
 }
