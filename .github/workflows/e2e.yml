@@ -1,0 +1,50 @@
+name: End To End Test (E2E)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "cmd/**"
+      - "internal/**"
+      - "pkg/**"
+      - "operator/**"
+      - "hack/demo/**"
+      - "go.mod"
+      - "go.sum"
+      - "Makefile"
+      - ".github/workflows/e2e.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: operator/go.mod
+          cache-dependency-path: |
+            go.sum
+            operator/go.sum
+
+      - name: Install kind
+        run: go install sigs.k8s.io/kind@v0.31.0
+
+      - name: Run the demo
+        run: make demo
+
+      - name: Show cluster state on failure
+        if: failure()
+        run: |
+          kubectl --context kind-nerion-demo get pods -A
+          kubectl --context kind-nerion-demo get nerion -A
+          kubectl --context kind-nerion-demo -n nerion-operator-system logs deployment/nerion-operator-controller-manager --tail=200
+

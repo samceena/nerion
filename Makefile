@@ -1,4 +1,4 @@
-.PHONY: tidy build test cover lint fmt vet check clean demo demo-clean
+.PHONY: tidy build test cover lint fmt vet check clean demo demo-clean demo-gif
 
 BINARY := kubectl-nerion
 
@@ -50,3 +50,5 @@ demo:
 demo-clean:
 	kind delete cluster --name $(DEMO_CLUSTER)
 
+demo-gif:
+	vhs hack/demo/demo.tape
