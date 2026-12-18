@@ -1,0 +1,72 @@
+name: Release
+
+# Runs only by hand: Actions tab → Release → Run workflow. Pushing a tag does nothing.
+#   version set (e.g. v0.1.0): image + git tag + published GitHub Release with install.yaml.
+#   version empty: test run, a test-N image and a draft release (no git tag).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. v0.1.0 (leave empty for a test run)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write # create the tag and the GitHub Release
+  packages: write # push the image to GHCR
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      IMAGE: ghcr.io/samceena/nerion-operator
+      VERSION: ${{ inputs.version || format('test-{0}', github.run_number) }}
+      TEST_RUN: ${{ inputs.version == '' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the version
+        if: inputs.version != ''
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Real releases must run on main, not $GITHUB_REF_NAME"
+            exit 1
+          fi
+          if ! [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version must look like v0.1.0, got '$VERSION'"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null; then
+            echo "::error::Tag $VERSION already exists"
+            exit 1
+          fi
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: operator/go.mod
+          cache-dependency-path: operator/go.sum
+
+      - name: Log in to GHCR
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and push the operator image
+        run: |
+          docker buildx create --use
+          docker buildx build --push \
+            --platform linux/amd64,linux/arm64 \
+            -f operator/Dockerfile \
+            -t "$IMAGE:$VERSION" .
+
+      - name: Build install.yaml
+        run: make -C operator build-installer IMG="$IMAGE:$VERSION"
+
+      - name: Create the GitHub Release
+        run: |
+          if [ "$TEST_RUN" = "true" ]; then
+            gh release create "$VERSION" operator/dist/install.yaml \
+              --draft --notes "Test run, safe to delete."
+          else
+            gh release create "$VERSION" operator/dist/install.yaml \
+              --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
+          fi
